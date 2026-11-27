@@ -1,0 +1,5 @@
+build/
+__pycache__/
+contrib/arch/src/
+contrib/arch/pkg/
+contrib/arch/*.pkg.tar.*

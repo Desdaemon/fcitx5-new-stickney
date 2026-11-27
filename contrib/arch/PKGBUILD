@@ -1,0 +1,24 @@
+pkgname=fcitx5-new-stickney
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='New Stickney kana layout for fcitx5-anthy, with Space as center shift'
+arch=('x86_64')
+url='https://esrille.github.io/ibus-hiragana/en/layouts.html'
+license=('Apache-2.0')
+depends=('fcitx5' 'fcitx5-anthy')
+makedepends=('cmake')
+install=fcitx5-new-stickney.install
+
+# Builds the working tree this PKGBUILD sits in.
+_srcroot="$startdir/../.."
+
+build() {
+  cmake -S "$_srcroot" -B build \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}
