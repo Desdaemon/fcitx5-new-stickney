@@ -1,0 +1,351 @@
+<title>New Stickney Tutor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday practice tool
+   IDEA a kana typewriter keyboard with keycaps printed in two layers
+   PICTURE the 3x10 New Stickney keyboard, next key lit, flipping to the center-shift layer after Space
+   COLOUR white ground, indigo ink, vermilion accent, pale indigo keycaps
+   TYPE Zen Kaku Gothic New throughout
+   LAYOUT title and stats across the top, word card, keyboard full width, settings row and weak kana below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1422);--ink:light-dark(#1b2a4a,#e4e9f5);--soft:light-dark(#6b7894,#8e9ab5);--cap:light-dark(#eef1f8,#1a2336);--edge:light-dark(#d3d9e8,#2b3650);--accent:light-dark(#e2412a,#ff6a50);--accentInk:#fff;--ok:light-dark(#1f8a5b,#4cc28b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1100px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+.stats{display:flex;gap:24px}
+.stat b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--soft)}
+.card{margin-top:24px;text-align:center;padding:28px 12px;border:1px solid var(--edge);border-radius:14px}
+.word{font-size:clamp(40px,8vw,72px);line-height:1.1;letter-spacing:.04em;font-weight:500}
+.word i{font-style:normal;color:var(--soft);opacity:.55}
+.word i.done{color:var(--ink);opacity:1}
+.word i.now{color:var(--accent);opacity:1;text-decoration:underline 3px;text-underline-offset:10px}
+.word.finished i{color:var(--ok)}
+.gloss{margin-top:10px;color:var(--soft);font-size:16px}
+.gloss b{color:var(--ink);font-weight:500;margin-right:10px}
+.warn{margin-top:10px;color:var(--accent);font-size:14px}
+.kb{margin-top:24px;display:grid;gap:8px;user-select:none}
+.row{display:flex;gap:8px}
+.row:nth-child(2){padding-left:3%}.row:nth-child(3){padding-left:7%}
+.key{flex:1;position:relative;aspect-ratio:1/1.05;max-height:84px;background:var(--cap);border:1px solid var(--edge);border-bottom-width:3px;border-radius:9px;transition:background .12s,transform .08s}
+.key .k{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(18px,3.4vw,32px);font-weight:500}
+.key .s{position:absolute;top:4px;right:7px;font-size:clamp(11px,1.5vw,14px);color:var(--soft)}
+.key .l{position:absolute;bottom:3px;left:7px;font-size:12px;color:var(--soft);text-transform:uppercase}
+.kb.shifted .key .k{color:var(--soft);font-size:clamp(12px,1.8vw,16px);place-items:start;padding:4px 7px}
+.kb.shifted .key .s{inset:0;display:grid;place-items:center;font-size:clamp(18px,3.4vw,32px);color:var(--ink);font-weight:500}
+.key.home::after{content:"";position:absolute;bottom:9px;left:50%;width:14px;margin-left:-7px;border-bottom:2px solid var(--soft)}
+.key.next,.space.next{background:var(--accent);border-color:var(--accent)}
+.key.next *,.kb.shifted .key.next .s,.space.next{color:var(--accentInk)!important}
+.key.then{background:color-mix(in srgb,var(--accent) 20%,var(--cap));border-color:color-mix(in srgb,var(--accent) 45%,var(--edge))}
+.key.bad,.space.bad{animation:bad .35s}
+@keyframes bad{30%{transform:translateX(-4px);background:color-mix(in srgb,var(--accent) 35%,var(--cap))}70%{transform:translateX(4px)}}
+.space{margin:0 auto;width:46%;height:46px;display:grid;place-items:center;background:var(--cap);border:1px solid var(--edge);border-bottom-width:3px;border-radius:9px;font-size:14px;color:var(--soft)}
+.kb.shifted .space{outline:2px solid var(--accent)}
+.space.release{background:transparent;border:2px dashed var(--accent);color:var(--accent);font-weight:700}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:28px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.controls button,.controls select{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer}
+.controls button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.controls button:focus-visible,.controls select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h2{font-size:17px;margin:0 0 8px}
+.weak{display:flex;flex-wrap:wrap;gap:8px}
+.weak span{display:inline-flex;align-items:baseline;gap:6px;padding:4px 10px;border-radius:8px;background:var(--cap);font-size:22px}
+.weak small{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--soft);margin-top:24px}
+@media(max-width:600px){.lower{grid-template-columns:minmax(0,1fr)}.stats{gap:16px}.row{gap:4px}.kb{gap:4px}.key .l{display:none}}
+@media(prefers-reduced-motion:reduce){.key.bad,.space.bad{animation:none;background:var(--accent)}}
+</style>
+
+<main class="band">
+  <header>
+    <h1>New Stickney tutor</h1>
+    <div class="stats">
+      <div class="stat"><b id="cpm">0</b><span>kana per minute</span></div>
+      <div class="stat"><b id="acc">100%</b><span>accuracy</span></div>
+      <div class="stat"><b id="count">0</b><span>words</span></div>
+    </div>
+  </header>
+
+  <section class="card" aria-live="polite">
+    <div class="word" id="word">…</div>
+    <div class="gloss" id="gloss"></div>
+    <div class="warn" id="warn" hidden>Your input method is composing. Switch fcitx5 to Latin input (keyboard-us) while practicing: the page reads keys itself.</div>
+  </section>
+
+  <section class="kb" id="kb" aria-label="New Stickney keyboard">
+    <div class="row"></div><div class="row"></div><div class="row"></div>
+    <div class="space" id="space">Space · center shift</div>
+  </section>
+
+  <section class="lower">
+    <div>
+      <h2>Practice</h2>
+      <div class="controls">
+        <select id="layout" aria-label="Layout">
+          <option value="smallYaYu">ゃ on Y, ゅ on /</option>
+          <option value="rev17">Revision 17 (upstream)</option>
+        </select>
+        <select id="level" aria-label="Word list">
+          <option value="internet">Internet: Q&amp;A sites and blogs</option>
+          <option value="newspaper">Newspaper</option>
+          <option value="school">School: jōyō kanji only</option>
+        </select>
+        <select id="shifts" aria-label="Center shifts per word">
+          <option value="0">No center shifts</option>
+          <option value="1">Up to 1 center shift</option>
+          <option value="2">Up to 2 center shifts</option>
+          <option value="" selected>Any number of center shifts</option>
+        </select>
+        <button id="hints" aria-pressed="true">Key hints</button>
+        <button id="sound" aria-pressed="true">Sound</button>
+        <button id="skip">Skip word</button>
+        <button id="reset">Reset stats</button>
+      </div>
+    </div>
+    <div>
+      <h2>Kana you miss most</h2>
+      <div class="weak" id="weak"></div>
+    </div>
+  </section>
+
+  <p class="note">Tap Space before a key, or hold it, for the center-shift layer. ゛ after a kana voices it or makes it small; Space then W adds ゜. Each set is the 3,000 most frequent words of its kind in BCCWJ, NINJAL's corpus of written Japanese (Yahoo! 知恵袋 and blogs, newspapers, or everything with jōyō kanji only); English glosses from open-anki-jlpt-decks. Limit center shifts to start with words that stay on the unshifted layer. Missed kana come up more often.</p>
+</main>
+
+<script>
+{
+const ROWS = ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm,./'];
+const toLayer = rows => rows.map(r => r.split(' ').map(k => k === '_' ? '' : k));
+const LAYOUTS = {
+  rev17: {
+    unshifted: toLayer(['け く す さ つ ぬ お の に ね', 'は か し た て ら う い ゛ な', 'よ き こ と ち っ ん 、 。 ・']),
+    shifted: toLayer(['_ ゜ ひ ふ _ む え も み め', 'や そ せ へ ほ れ る り あ ま', 'ゆ ゐ _ ゑ _ ろ ー を わ ？']),
+  },
+  smallYaYu: {
+    unshifted: toLayer(['け く す さ つ ゃ お の に ね', 'は か し た て ら う い ゛ な', 'よ き こ と ち っ ん 、 。 ゅ']),
+    shifted: toLayer(['・ ゜ ひ ふ ぬ む え も み め', 'や そ せ へ ほ れ る り あ ま', 'ゆ ゐ _ ゑ _ ろ ー を わ ？']),
+  },
+};
+let UNSHIFTED, SHIFTED;
+const DAKUTEN_FROM = 'あいうえおかきくけこさしすせそたちつてとはひふへほやゆよわぁぃぅぇぉがぎぐげござじずぜぞだぢづでどばびぶべぼゃゅょゎゔゝゞ';
+const DAKUTEN_TO = 'ぁぃぅぇぉがぎぐげござじずぜぞだぢづでどばびぶべぼゃゅょゎあいゔえおかきくけこさしすせそたちつてとはひふへほやゆよわうゞゝ';
+const HANDAKUTEN_FROM = 'はひふへほ', HANDAKUTEN_TO = 'ぱぴぷぺぽ';
+const CODE_TO_KEY = {Semicolon: ';', Comma: ',', Period: '.', Slash: '/', Space: ' '};
+
+let directKey, shiftedKey;
+
+function kanaStrokes(kana, depth = 0) {
+  if (directKey[kana]) return [directKey[kana]];
+  if (shiftedKey[kana]) return [' ', shiftedKey[kana]];
+  if (depth > 2) return null;
+  const handakuten = HANDAKUTEN_TO.indexOf(kana);
+  if (handakuten >= 0) {
+    const base = kanaStrokes(HANDAKUTEN_FROM[handakuten], depth + 1);
+    return base && [...base, ' ', 'w'];
+  }
+  let best = null;
+  [...DAKUTEN_TO].forEach((voiced, i) => {
+    if (voiced !== kana) return;
+    const base = kanaStrokes(DAKUTEN_FROM[i], depth + 1);
+    if (base && (!best || base.length + 1 < best.length)) best = [...base, 'l'];
+  });
+  return best;
+}
+
+// words.json rows are [reading, expression, meaning, internet rank, newspaper rank, school rank]; null outside a set.
+const toPracticeWords = rows => rows.map(([reading, expression, meaning, internet, newspaper, school]) => {
+  const setRanks = {internet, newspaper, school};
+  const kana = [...reading];
+  const strokes = kana.map(k => kanaStrokes(k));
+  if (!strokes.every(Boolean)) return null;
+  const centerShifts = strokes.flat().filter(key => key === ' ').length;
+  return {reading, expression, meaning, setRanks, kana, strokes, centerShifts};
+}).filter(Boolean);
+let wordRows = [], practiceWords = [];
+
+let kanaStats = {}, session = {strokes: 0, misses: 0, kana: 0, ms: 0, words: 0};
+try { kanaStats = JSON.parse(localStorage.getItem('stickney-kana-stats')) || {}; } catch {}
+const saveStats = () => { try { localStorage.setItem('stickney-kana-stats', JSON.stringify(kanaStats)); } catch {} };
+const missRate = k => { const s = kanaStats[k] || {seen: 0, miss: 0}; return (s.miss + 0.5) / (s.seen + 2); };
+
+const $ = id => document.getElementById(id);
+const keyboard = $('kb'), wordEl = $('word');
+let hintsOn = true, level = 'internet', maxCenterShifts = Infinity, spaceHeld = false;
+// A Space tap shifts the next key, as in the add-on; a second tap types a full-width space instead.
+let centerShiftPending = false;
+let current, kanaIndex, strokeIndex, missedThisKana, wordStart, revealed;
+
+function applyLayout(name) {
+  ({unshifted: UNSHIFTED, shifted: SHIFTED} = LAYOUTS[name]);
+  directKey = {}; shiftedKey = {};
+  ROWS.forEach((row, r) => [...row].forEach((key, c) => {
+    if (UNSHIFTED[r][c]) directKey[UNSHIFTED[r][c]] = key;
+    if (SHIFTED[r][c]) shiftedKey[SHIFTED[r][c]] = key;
+  }));
+  keyboard.querySelectorAll('.row').forEach((rowEl, r) => {
+    rowEl.innerHTML = [...ROWS[r]].map((key, c) =>
+      `<div class="key${key === 'f' || key === 'j' ? ' home' : ''}" data-key="${key}"><span class="k">${UNSHIFTED[r][c]}</span><span class="s">${SHIFTED[r][c]}</span><span class="l">${key}</span></div>`).join('');
+  });
+  practiceWords = toPracticeWords(wordRows);
+}
+let layoutName = 'smallYaYu';
+try { layoutName = LAYOUTS[localStorage.getItem('stickney-layout')] ? localStorage.getItem('stickney-layout') : layoutName; } catch {}
+$('layout').value = layoutName;
+applyLayout(layoutName);
+const keyEl = key => key === ' ' ? $('space') : keyboard.querySelector(`[data-key="${CSS.escape(key)}"]`);
+
+function pickWord() {
+  const pool = practiceWords.filter(w => w.setRanks[level] !== null && w.centerShifts <= maxCenterShifts);
+  const weights = pool.map(w => w.kana.reduce((sum, k) => sum + missRate(k), 0) / Math.sqrt(w.kana.length));
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+  return pool[weights.findIndex(wt => (r -= wt) <= 0)] || pool[0];
+}
+
+function nextWord() {
+  current = pickWord();
+  kanaIndex = 0; strokeIndex = 0; missedThisKana = false; wordStart = 0; revealed = false; centerShiftPending = false;
+  wordEl.classList.remove('finished');
+  $('gloss').innerHTML = '';
+  $('gloss').append(Object.assign(document.createElement('b'), {textContent: current.expression}), current.meaning);
+  render();
+}
+
+function mustReleaseSpace() {
+  const strokes = current?.strokes[kanaIndex];
+  if (!spaceHeld || !strokes) return false;
+  return strokes[strokeIndex] !== ' ' && !(strokeIndex > 0 && strokes[strokeIndex - 1] === ' ');
+}
+
+function render() {
+  wordEl.innerHTML = current.kana.map((k, i) =>
+    `<i class="${i < kanaIndex ? 'done' : i === kanaIndex ? 'now' : ''}">${k}</i>`).join('');
+  const strokes = current.strokes[kanaIndex] || [];
+  // A held Space stands in for every Space stroke until it is released.
+  const coveredBySpace = spaceHeld && strokes[strokeIndex] === ' ';
+  const nextIndex = strokeIndex + (coveredBySpace ? 1 : 0);
+  const nextKey = strokes[nextIndex];
+  const afterSpaceTap = strokeIndex > 0 && strokes[strokeIndex - 1] === ' ';
+  keyboard.classList.toggle('shifted', coveredBySpace || afterSpaceTap);
+  const space = $('space');
+  space.classList.toggle('release', mustReleaseSpace());
+  space.textContent = mustReleaseSpace() ? 'Release Space · next key is unshifted' : 'Space · center shift';
+  keyboard.querySelectorAll('.next, .then').forEach(el => el.classList.remove('next', 'then'));
+  if ((hintsOn || revealed) && nextKey !== undefined) {
+    keyEl(nextKey).classList.add('next');
+    if (nextKey === ' ') keyEl(strokes[nextIndex + 1]).classList.add('then');
+  }
+  renderStats();
+}
+
+function renderStats() {
+  $('cpm').textContent = session.ms ? Math.round(session.kana / (session.ms / 60000)) : 0;
+  $('acc').textContent = session.strokes ? Math.round(100 * (1 - session.misses / session.strokes)) + '%' : '100%';
+  $('count').textContent = session.words;
+  const weak = Object.entries(kanaStats).filter(([, s]) => s.miss > 0)
+    .sort((a, b) => missRate(b[0]) - missRate(a[0])).slice(0, 10);
+  $('weak').innerHTML = weak.length
+    ? weak.map(([k, s]) => `<span>${k}<small>${s.miss}/${s.seen}</small></span>`).join('')
+    : '<small>No misses yet.</small>';
+}
+
+let audio = null, soundOn = true;
+try { soundOn = localStorage.getItem('stickney-sound') !== 'off'; } catch {}
+
+function playTone(type, startHz, endHz, seconds, volume) {
+  if (!soundOn) return;
+  audio ||= new AudioContext();
+  const start = audio.currentTime, oscillator = audio.createOscillator(), gain = audio.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(startHz, start);
+  oscillator.frequency.exponentialRampToValueAtTime(endHz, start + seconds);
+  gain.gain.setValueAtTime(volume, start);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + seconds);
+  oscillator.connect(gain).connect(audio.destination);
+  oscillator.start(start);
+  oscillator.stop(start + seconds);
+}
+const playKeySound = () => playTone('triangle', 1500, 900, 0.03, 0.06);
+const playMissSound = () => playTone('square', 190, 120, 0.14, 0.035);
+
+function flashKey(el) { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); }
+
+function finishKana() {
+  const kana = current.kana[kanaIndex];
+  const s = kanaStats[kana] ||= {seen: 0, miss: 0};
+  s.seen++; if (missedThisKana) s.miss++;
+  kanaIndex++; strokeIndex = 0; missedThisKana = false; revealed = false;
+  if (kanaIndex < current.kana.length) return;
+  session.ms += performance.now() - wordStart; session.kana += current.kana.length; session.words++;
+  saveStats();
+  wordEl.classList.add('finished');
+  setTimeout(nextWord, 280);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.isComposing || e.key === 'Process') { $('warn').hidden = false; return; }
+  if (e.ctrlKey || e.altKey || e.metaKey || e.target.closest('select,button') && e.code !== 'Space') return;
+  const key = CODE_TO_KEY[e.code] ?? (/^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : null);
+  if (key === null || !current || kanaIndex >= current.kana.length) return;
+  e.preventDefault();
+  $('warn').hidden = true;
+  const strokes = current.strokes[kanaIndex];
+  if (key === ' ') {
+    if (e.repeat || spaceHeld) return;
+    spaceHeld = true;
+    centerShiftPending = !centerShiftPending;
+  } else if (spaceHeld && strokes[strokeIndex] === ' ') {
+    strokeIndex++;
+  }
+  if (!wordStart) wordStart = performance.now();
+  session.strokes++;
+  const expected = strokes[strokeIndex];
+  const centerShifted = spaceHeld || centerShiftPending;
+  const shiftMatches = key === ' ' || centerShifted === (strokeIndex > 0 && strokes[strokeIndex - 1] === ' ');
+  if (key !== ' ') centerShiftPending = false;
+  if (key !== expected || !shiftMatches) {
+    session.misses++; missedThisKana = true; revealed = true;
+    playMissSound();
+    flashKey(keyEl(key) || $('space'));
+    if (!shiftMatches) flashKey($('space'));
+    render();
+    return;
+  }
+  playKeySound();
+  strokeIndex++;
+  if (strokeIndex === current.strokes[kanaIndex].length) finishKana();
+  if (kanaIndex < current.kana.length) render(); else renderStats();
+});
+
+document.addEventListener('keyup', e => {
+  if (e.code !== 'Space' || !spaceHeld) return;
+  spaceHeld = false;
+  if (current && kanaIndex < current.kana.length) render();
+});
+window.addEventListener('blur', () => { spaceHeld = false; centerShiftPending = false; });
+
+$('hints').addEventListener('click', e => { hintsOn = !hintsOn; e.currentTarget.setAttribute('aria-pressed', hintsOn); e.currentTarget.blur(); render(); });
+$('sound').setAttribute('aria-pressed', soundOn);
+$('sound').addEventListener('click', e => {
+  soundOn = !soundOn;
+  try { localStorage.setItem('stickney-sound', soundOn ? 'on' : 'off'); } catch {}
+  e.currentTarget.setAttribute('aria-pressed', soundOn); e.currentTarget.blur();
+});
+$('skip').addEventListener('click', e => { e.currentTarget.blur(); nextWord(); });
+$('reset').addEventListener('click', e => { kanaStats = {}; session = {strokes: 0, misses: 0, kana: 0, ms: 0, words: 0}; saveStats(); e.currentTarget.blur(); renderStats(); });
+$('level').addEventListener('change', e => { level = e.target.value; e.target.blur(); nextWord(); });
+$('shifts').addEventListener('change', e => { maxCenterShifts = e.target.value === '' ? Infinity : Number(e.target.value); e.target.blur(); nextWord(); });
+$('layout').addEventListener('change', e => {
+  layoutName = e.target.value;
+  try { localStorage.setItem('stickney-layout', layoutName); } catch {}
+  e.target.blur(); applyLayout(layoutName); nextWord();
+});
+fetch('words.json').then(response => response.json()).then(rows => {
+  wordRows = rows;
+  practiceWords = toPracticeWords(wordRows);
+  nextWord();
+}).catch(() => { wordEl.textContent = 'Could not load words.json.'; });
+}
+</script>

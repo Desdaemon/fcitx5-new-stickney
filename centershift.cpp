@@ -63,17 +63,21 @@ public:
                           fcitx::EventType::InputContextReset}) {
             eventWatchers_.push_back(instance->watchEvent(
                 type, fcitx::EventWatcherPhase::PreInputMethod,
-                [this](fcitx::Event &) { centerShiftedContext_.unwatch(); }));
+                [this](fcitx::Event &) {
+                    centerShiftedContext_.unwatch();
+                    spaceHeld_ = false;
+                }));
         }
     }
 
 private:
-    // A Space tap is held back until the next key, then reaches Anthy as ' with that key,
-    // so Anthy never shows a lone ' in the preedit; ＿ marks the wait, as in ibus-hiragana.
+    // Center shift reaches Anthy as ' sent just before the shifted key, so Anthy never
+    // shows a lone '; ＿ marks it, as in ibus-hiragana. A Space tap shifts the next key,
+    // and holding Space shifts every key until release.
     void routeKeyEvent(fcitx::KeyEvent &keyEvent) {
         auto *ic = keyEvent.inputContext();
         const fcitx::Key key = keyEvent.rawKey();
-        if (sendingCenterShift_ || (key.states() & commandModifiers) ||
+        if (sendingToAnthy_ || (key.states() & commandModifiers) ||
             !isAnthyKanaMode(instance_, ic)) {
             return;
         }
@@ -81,36 +85,31 @@ private:
 
         if (key.sym() == FcitxKey_space) {
             keyEvent.filterAndAccept();
-            if (keyEvent.isRelease()) {
-                spaceHeld_ = false;
-                return;
-            }
-            if (spaceHeld_) {
-                return;
-            }
-            spaceHeld_ = true;
-            if (!centerShifted) {
-                startCenterShift(ic);
-                return;
-            }
-            centerShiftedContext_.unwatch();
-            sendCenterShift(ic);
-            sendCenterShift(ic);
+            routeSpace(ic, keyEvent.isRelease(), centerShifted);
             return;
         }
         if (keyEvent.isRelease()) {
             return;
         }
 
-        if (centerShifted) {
+        // Judged on the sym alone: lock states such as NumLock make Key::isSimple() false.
+        const bool shiftable = key.sym() != FcitxKey_apostrophe &&
+                               fcitx::Key(key.sym()).isSimple();
+        if (centerShifted && shiftable && spaceHeld_) {
+            keyEvent.filterAndAccept();
+            keyTypedWhileSpaceHeld_ = true;
+            sendToAnthy(ic, fcitx::Key(FcitxKey_apostrophe));
+            sendToAnthy(ic, key);
+            markCenterShift(ic);
+            return;
+        }
+        if (centerShifted && shiftable) {
             centerShiftedContext_.unwatch();
-            // Judged on the sym alone: lock states such as NumLock make Key::isSimple() false.
-            if (key.sym() != FcitxKey_apostrophe &&
-                fcitx::Key(key.sym()).isSimple()) {
-                sendCenterShift(ic);
-                return;
-            }
-            showPreedit(ic, unmarkedPreedit_);
+            sendToAnthy(ic, fcitx::Key(FcitxKey_apostrophe));
+            return;
+        }
+        if (centerShifted) {
+            endCenterShift(ic);
         }
         if (key.sym() == FcitxKey_apostrophe) {
             keyEvent.setRawKey(
@@ -118,8 +117,30 @@ private:
         }
     }
 
-    void startCenterShift(fcitx::InputContext *ic) {
-        centerShiftedContext_ = ic->watch();
+    void routeSpace(fcitx::InputContext *ic, bool isRelease, bool centerShifted) {
+        if (isRelease) {
+            spaceHeld_ = false;
+            if (keyTypedWhileSpaceHeld_ && centerShifted) {
+                endCenterShift(ic);
+            }
+            return;
+        }
+        if (spaceHeld_) {
+            return;
+        }
+        spaceHeld_ = true;
+        keyTypedWhileSpaceHeld_ = false;
+        if (!centerShifted) {
+            centerShiftedContext_ = ic->watch();
+            markCenterShift(ic);
+            return;
+        }
+        centerShiftedContext_.unwatch();
+        sendToAnthy(ic, fcitx::Key(FcitxKey_apostrophe));
+        sendToAnthy(ic, fcitx::Key(FcitxKey_apostrophe));
+    }
+
+    void markCenterShift(fcitx::InputContext *ic) {
         unmarkedPreedit_ = usesClientPreedit(ic)
                                ? ic->inputPanel().clientPreedit()
                                : ic->inputPanel().preedit();
@@ -129,18 +150,24 @@ private:
         showPreedit(ic, marked);
     }
 
-    void sendCenterShift(fcitx::InputContext *ic) {
-        sendingCenterShift_ = true;
-        fcitx::KeyEvent apostrophe(ic, fcitx::Key(FcitxKey_apostrophe));
-        ic->keyEvent(apostrophe);
-        sendingCenterShift_ = false;
+    void endCenterShift(fcitx::InputContext *ic) {
+        centerShiftedContext_.unwatch();
+        showPreedit(ic, unmarkedPreedit_);
+    }
+
+    void sendToAnthy(fcitx::InputContext *ic, const fcitx::Key &key) {
+        sendingToAnthy_ = true;
+        fcitx::KeyEvent press(ic, key);
+        ic->keyEvent(press);
+        sendingToAnthy_ = false;
     }
 
     fcitx::Instance *instance_;
     fcitx::TrackableObjectReference<fcitx::InputContext> centerShiftedContext_;
     fcitx::Text unmarkedPreedit_;
     bool spaceHeld_ = false;
-    bool sendingCenterShift_ = false;
+    bool keyTypedWhileSpaceHeld_ = false;
+    bool sendingToAnthy_ = false;
     std::vector<std::unique_ptr<fcitx::HandlerTableEntry<fcitx::EventHandler>>>
         eventWatchers_;
 };
