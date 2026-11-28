@@ -49,9 +49,23 @@ Then `fcitx5 -rd >/dev/null 2>&1`. Without the redirect, the forked fcitx5 keeps
 
 `tutor/new-stickney-tutor.html` drills the layout on frequent words. The package installs it with a "New Stickney Tutor" app launcher (`new-stickney-tutor`), which opens it as a Chromium app window with its own profile, so stats and run history persist there.
 
+The tutor needs `tutor/words.json`, which is not in this repository because the BCCWJ frequency list it comes from (CC BY-NC-ND 3.0) may not be redistributed. The keyboard layout itself does not need it. `makepkg` downloads the sources and builds it; for a manual install, build it before running CMake, or CMake skips the tutor:
+
+```sh
+curl -LO https://repository.ninjal.ac.jp/record/3234/files/BCCWJ_frequencylist_suw_ver1_0.zip
+unzip BCCWJ_frequencylist_suw_ver1_0.zip
+curl -LO https://raw.githubusercontent.com/davidluzgouveia/kanji-data/master/kanji.json
+for n in 5 4 3 2 1; do curl -LO https://raw.githubusercontent.com/jamsinclair/open-anki-jlpt-decks/main/src/n$n.csv; done
+python tutor/build_words.py BCCWJ_frequencylist_suw_ver1_0.tsv kanji.json n5.csv n4.csv n3.csv n2.csv n1.csv > tutor/words.json
+```
+
 ## Regenerate the table
 
 ```sh
 python generate_sty.py path/to/ibus-hiragana/layouts/new_stickney.us.json > new-stickney.sty
 python generate_sty.py --small-ya-yu path/to/ibus-hiragana/layouts/new_stickney.us.json > new-stickney-small-ya-yu.sty
 ```
+
+## License
+
+GPL 3.0 or later; see `COPYING`. The kana tables are generated from ibus-hiragana's Apache 2.0 layout data, which GPL 3.0 can include and GPL 2.0 cannot. `NOTICE` credits ibus-hiragana and the sources of the tutor's word list, which is built locally and carries its own terms (CC BY-NC-ND 3.0 for the BCCWJ frequency data, MIT for the glosses).

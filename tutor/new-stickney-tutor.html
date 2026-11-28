@@ -551,6 +551,6 @@ fetch('words.json').then(response => response.json()).then(rows => {
   wordRows = rows;
   practiceWords = toPracticeWords(wordRows);
   startRun();
-}).catch(() => { wordEl.textContent = 'Could not load words.json.'; });
+}).catch(() => { wordEl.textContent = 'Could not load words.json. Build it with tutor/build_words.py (see README.md) and open the tutor through the new-stickney-tutor launcher.'; });
 }
 </script>

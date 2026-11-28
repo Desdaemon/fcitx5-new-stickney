@@ -3,3 +3,8 @@ __pycache__/
 contrib/arch/src/
 contrib/arch/pkg/
 contrib/arch/*.pkg.tar.*
+# Built by tutor/build_words.py; the BCCWJ list it comes from may not be redistributed.
+tutor/words.json
+contrib/arch/*.zip
+contrib/arch/*.json
+contrib/arch/*.csv

@@ -4,22 +4,37 @@ pkgrel=1
 pkgdesc='New Stickney kana layout for fcitx5-anthy, with Space as center shift'
 arch=('x86_64')
 url='https://esrille.github.io/ibus-hiragana/en/layouts.html'
-license=('Apache-2.0')
+license=('GPL-3.0-or-later' 'Apache-2.0' 'CC-BY-NC-ND-3.0' 'MIT')
 depends=('fcitx5' 'fcitx5-anthy')
-makedepends=('cmake')
+makedepends=('cmake' 'python')
 optdepends=('chromium: New Stickney Tutor launcher')
 install=fcitx5-new-stickney.install
+# Data for the tutor's word list, which is built here and never redistributed.
+_jlpt=https://raw.githubusercontent.com/jamsinclair/open-anki-jlpt-decks/main/src
+source=('https://repository.ninjal.ac.jp/record/3234/files/BCCWJ_frequencylist_suw_ver1_0.zip'
+        'https://raw.githubusercontent.com/davidluzgouveia/kanji-data/master/kanji.json'
+        "$_jlpt/n5.csv" "$_jlpt/n4.csv" "$_jlpt/n3.csv" "$_jlpt/n2.csv" "$_jlpt/n1.csv")
+sha256sums=('4e082faa51bedb77b69003358b55278c6736fd32124fc38a93b1b125c64834ba'
+            '561b72ea9df703c58fae0c68585812e172aaa7611d2fcee6719d55fd2dfd4fa4'
+            'f89abc86b391c4f2b551bbf8910b0de6cd600973b3a9f8d98347513921929ebe'
+            '0e835f40a8d2a1f191d7aa499076002756fa099b95634758376f43c73793e9f6'
+            'ba071571d344e60b0e1fd11cd2e98a6aaa04515361653ca45147129460531297'
+            '2d0f1ddd6222881cd9fc2ca701db74300af99b3f1f84d5ac3c18411c20f0c055'
+            '120911636c019899552aa6d7bd64b036ecef4bedfe272a744f75735c46aae5cd')
 
 # Builds the working tree this PKGBUILD sits in.
 _srcroot="$startdir/../.."
 
 build() {
+  python -I "$_srcroot/tutor/build_words.py" BCCWJ_frequencylist_suw_ver1_0.tsv kanji.json n5.csv n4.csv n3.csv n2.csv n1.csv > words.json
   cmake -S "$_srcroot" -B build \
     -DCMAKE_BUILD_TYPE=None \
+    -DTUTOR_WORDS="$srcdir/words.json" \
     -DCMAKE_INSTALL_PREFIX=/usr
   cmake --build build
 }
 
 package() {
   DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$_srcroot/COPYING" "$_srcroot/NOTICE" "$_srcroot/LICENSES/Apache-2.0.txt"
 }

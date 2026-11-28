@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Write tutor/words.json from the BCCWJ short-unit frequency list, kanji-data and the JLPT decks.
 
-usage: build_words.py BCCWJ_frequencylist_suw_ver1_0.tsv kanji.json jlpt.csv... > words.json
+usage: build_words.py BCCWJ_frequencylist_suw_ver1_0.tsv kanji.json n5.csv n4.csv n3.csv n2.csv n1.csv > words.json
+The first deck that has a word gives its gloss.
 """
 import csv
 import json
@@ -71,7 +72,7 @@ def main():
         'newspaper': top_words('newspaper'),
         'school': top_words('overall', lambda word: all(c in jouyou for c in word[1] if is_kanji(c))),
     }
-    words = sorted(set().union(*ranks.values()), key=lambda word: -frequencies[word]['overall'])
+    words = sorted(set().union(*ranks.values()), key=lambda word: (-frequencies[word]['overall'], word))
     rows = [[reading, reading if (reading, lemma) in kana_written else lemma,
              glosses.get(lemma) or glosses.get(reading, ''), *(ranks[name].get((reading, lemma)) for name in ranks)]
             for reading, lemma in words]
