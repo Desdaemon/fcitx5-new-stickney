@@ -1,14 +1,11 @@
-pkgname=fcitx5-new-stickney
+pkgbase=fcitx5-new-stickney
+pkgname=('fcitx5-new-stickney' 'new-stickney-tutor')
 pkgver=0.1.0
 pkgrel=1
-pkgdesc='New Stickney kana layout for fcitx5-anthy, with Space as center shift'
 arch=('x86_64')
 url='https://esrille.github.io/ibus-hiragana/en/layouts.html'
-license=('GPL-3.0-or-later' 'Apache-2.0' 'CC-BY-NC-ND-3.0' 'MIT')
-depends=('fcitx5' 'fcitx5-anthy')
-makedepends=('cmake' 'python')
-optdepends=('chromium: New Stickney Tutor launcher')
-install=fcitx5-new-stickney.install
+license=('GPL-3.0-or-later' 'Apache-2.0')
+makedepends=('cmake' 'python' 'fcitx5')
 # Data for the tutor's word list, which is built here and never redistributed.
 _jlpt=https://raw.githubusercontent.com/jamsinclair/open-anki-jlpt-decks/main/src
 source=('https://repository.ninjal.ac.jp/record/3234/files/BCCWJ_frequencylist_suw_ver1_0.zip'
@@ -34,7 +31,24 @@ build() {
   cmake --build build
 }
 
-package() {
-  DESTDIR="$pkgdir" cmake --install build
+_install_licenses() {
   install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$_srcroot/COPYING" "$_srcroot/NOTICE" "$_srcroot/LICENSES/Apache-2.0.txt"
+}
+
+package_fcitx5-new-stickney() {
+  pkgdesc='New Stickney kana layout for fcitx5-anthy, with Space as center shift'
+  depends=('fcitx5' 'fcitx5-anthy')
+  optdepends=('new-stickney-tutor: typing tutor for the layout')
+  install=fcitx5-new-stickney.install
+  DESTDIR="$pkgdir" cmake --install build --component layout
+  _install_licenses
+}
+
+package_new-stickney-tutor() {
+  pkgdesc='Typing tutor for the New Stickney kana layout, as a Chromium app'
+  arch=('any')
+  license=('GPL-3.0-or-later' 'CC-BY-NC-ND-3.0' 'MIT')
+  depends=('chromium')
+  DESTDIR="$pkgdir" cmake --install build --component tutor
+  _install_licenses
 }

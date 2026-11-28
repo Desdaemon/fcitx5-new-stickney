@@ -14,6 +14,7 @@ Arch:
 cd contrib/arch
 makepkg
 sudo pacman -U fcitx5-new-stickney-*.pkg.tar.zst
+sudo pacman -U new-stickney-tutor-*.pkg.tar.zst  # optional: the tutor
 ```
 
 Elsewhere:
@@ -47,9 +48,9 @@ Then `fcitx5 -rd >/dev/null 2>&1`. Without the redirect, the forked fcitx5 keeps
 
 ## Tutor
 
-`tutor/new-stickney-tutor.html` drills the layout on frequent words. The package installs it with a "New Stickney Tutor" app launcher (`new-stickney-tutor`), which opens it as a Chromium app window with its own profile, so stats and run history persist there.
+`tutor/new-stickney-tutor.html` drills the layout on frequent words. The `new-stickney-tutor` package installs it with a "New Stickney Tutor" app launcher (`new-stickney-tutor`), which opens it as a Chromium app window with its own profile, so stats and run history persist there.
 
-The tutor needs `tutor/words.json`, which is not in this repository because the BCCWJ frequency list it comes from (CC BY-NC-ND 3.0) may not be redistributed. The keyboard layout itself does not need it. `makepkg` downloads the sources and builds it; for a manual install, build it before running CMake, or CMake skips the tutor:
+The tutor needs `tutor/words.json`, which is not in this repository because the BCCWJ frequency list it comes from (CC BY-NC-ND 3.0) may not be redistributed. The keyboard layout itself does not need it. `makepkg` downloads the sources and builds it into the separate `new-stickney-tutor` package; for a manual install, build it before running CMake, or CMake skips the tutor. `cmake --install build --component layout` installs only the layout:
 
 ```sh
 curl -LO https://repository.ninjal.ac.jp/record/3234/files/BCCWJ_frequencylist_suw_ver1_0.zip
