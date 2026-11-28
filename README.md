@@ -45,6 +45,10 @@ Then `fcitx5 -rd >/dev/null 2>&1`. Without the redirect, the forked fcitx5 keeps
 - Space twice: full-width space.
 - `'`: convert.
 
+## Tutor
+
+`tutor/new-stickney-tutor.html` drills the layout on frequent words. The package installs it with a "New Stickney Tutor" app launcher (`new-stickney-tutor`), which opens it as a Chromium app window with its own profile, so stats and run history persist there.
+
 ## Regenerate the table
 
 ```sh

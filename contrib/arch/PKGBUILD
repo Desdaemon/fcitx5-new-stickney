@@ -7,6 +7,7 @@ url='https://esrille.github.io/ibus-hiragana/en/layouts.html'
 license=('Apache-2.0')
 depends=('fcitx5' 'fcitx5-anthy')
 makedepends=('cmake')
+optdepends=('chromium: New Stickney Tutor launcher')
 install=fcitx5-new-stickney.install
 
 # Builds the working tree this PKGBUILD sits in.

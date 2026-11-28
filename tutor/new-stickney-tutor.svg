@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="4" y="8" width="56" height="50" rx="10" fill="#2b2d42"/>
+  <rect x="9" y="11" width="46" height="38" rx="7" fill="#edf2f4"/>
+  <text x="32" y="40" font-family="Noto Sans CJK JP, sans-serif" font-size="30" font-weight="700" text-anchor="middle" fill="#d90429">あ</text>
+</svg>

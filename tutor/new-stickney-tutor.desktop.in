@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=New Stickney Tutor
+GenericName=Typing Tutor
+Comment=Practice the New Stickney kana layout
+Exec=new-stickney-tutor
+Icon=new-stickney-tutor
+Categories=Education;
+Keywords=kana;typing;japanese;stickney;
+StartupNotify=true
+StartupWMClass=@TUTOR_APP_ID@

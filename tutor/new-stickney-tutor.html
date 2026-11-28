@@ -20,11 +20,34 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 .stat b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat span{font-size:13px;color:var(--soft)}
 .card{margin-top:24px;text-align:center;padding:28px 12px;border:1px solid var(--edge);border-radius:14px}
-.word{font-size:clamp(40px,8vw,72px);line-height:1.1;letter-spacing:.04em;font-weight:500}
+.word{font-size:clamp(24px,3.6vw,34px);line-height:1.8;letter-spacing:.04em;font-weight:500;min-height:3.6em}
+.word div:nth-child(2) i:not(.done){opacity:.35}
 .word i{font-style:normal;color:var(--soft);opacity:.55}
 .word i.done{color:var(--ink);opacity:1}
 .word i.now{color:var(--accent);opacity:1;text-decoration:underline 3px;text-underline-offset:10px}
 .word.finished i{color:var(--ok)}
+.word span{display:inline-block;white-space:nowrap;margin:0 .3em}
+.results{margin-top:24px;border:1px solid var(--edge);border-radius:14px;padding:24px clamp(12px,3vw,28px)}
+.results .summary{display:flex;flex-wrap:wrap;gap:28px;align-items:end}
+.results .summary b{display:block;font-size:40px;line-height:1.05;font-variant-numeric:tabular-nums}
+.results .summary span{font-size:13px;color:var(--soft)}
+.results .next{margin-left:auto;font:inherit;font-size:15px;min-height:40px;padding:0 16px;border-radius:8px;border:0;background:var(--accent);color:var(--accentInk);cursor:pointer}
+.results .next:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px}
+.chart h3{font-size:15px;margin:0}
+.chart p{font-size:13px;color:var(--soft);margin:2px 0 8px}
+.plot{position:relative}
+.plot svg{display:block;width:100%;height:auto;overflow:visible}
+.plot:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.plot .grid{stroke:var(--edge);stroke-width:1}
+.plot .axis{fill:var(--soft);font-size:11px;font-family:inherit}
+.plot .series{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.plot .wash{fill:var(--ink);opacity:.1}
+.plot .miss{fill:var(--accent);stroke:var(--bg);stroke-width:2}
+.plot .crosshair{stroke:var(--soft);stroke-width:1}
+.plot .focus{fill:var(--ink);stroke:var(--bg);stroke-width:2}
+.plot .tip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--edge);border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.4;white-space:nowrap;box-shadow:0 4px 14px rgb(0 0 0/.12)}
+.plot .empty{font-size:14px;color:var(--soft);padding:24px 0}
 .gloss{margin-top:10px;color:var(--soft);font-size:16px}
 .gloss b{color:var(--ink);font-weight:500;margin-right:10px}
 .warn{margin-top:10px;color:var(--accent);font-size:14px}
@@ -56,8 +79,9 @@ h2{font-size:17px;margin:0 0 8px}
 .weak span{display:inline-flex;align-items:baseline;gap:6px;padding:4px 10px;border-radius:8px;background:var(--cap);font-size:22px}
 .weak small{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
 .note{font-size:13px;color:var(--soft);margin-top:24px}
-@media(max-width:600px){.lower{grid-template-columns:minmax(0,1fr)}.stats{gap:16px}.row{gap:4px}.kb{gap:4px}.key .l{display:none}}
+@media(max-width:600px){.lower,.charts{grid-template-columns:minmax(0,1fr)}.stats{gap:16px}.row{gap:4px}.kb{gap:4px}.key .l{display:none}}
 @media(prefers-reduced-motion:reduce){.key.bad,.space.bad{animation:none;background:var(--accent)}}
+body.typing,body.typing *{cursor:none}
 </style>
 
 <main class="band">
@@ -66,14 +90,35 @@ h2{font-size:17px;margin:0 0 8px}
     <div class="stats">
       <div class="stat"><b id="cpm">0</b><span>kana per minute</span></div>
       <div class="stat"><b id="acc">100%</b><span>accuracy</span></div>
-      <div class="stat"><b id="count">0</b><span>words</span></div>
+      <div class="stat"><b id="count">0</b><span>words this run</span></div>
     </div>
   </header>
 
-  <section class="card" aria-live="polite">
+  <section class="card" id="card">
     <div class="word" id="word">…</div>
     <div class="gloss" id="gloss"></div>
     <div class="warn" id="warn" hidden>Your input method is composing. Switch fcitx5 to Latin input (keyboard-us) while practicing: the page reads keys itself.</div>
+  </section>
+
+  <section class="results" id="results" hidden>
+    <div class="summary">
+      <div><b id="resultCpm"></b><span>kana per minute</span></div>
+      <div><b id="resultAcc"></b><span>accuracy</span></div>
+      <div><b id="resultTime"></b><span>time</span></div>
+      <button class="next" id="nextRun">Next run (Enter)</button>
+    </div>
+    <div class="charts">
+      <div class="chart">
+        <h3>Speed during this run</h3>
+        <p>Kana per minute over the last 5 words; red dots are words with a miss.</p>
+        <div class="plot" id="runChart"></div>
+      </div>
+      <div class="chart">
+        <h3>Past runs</h3>
+        <p>Kana per minute for each finished run, oldest first.</p>
+        <div class="plot" id="historyChart"></div>
+      </div>
+    </div>
   </section>
 
   <section class="kb" id="kb" aria-label="New Stickney keyboard">
@@ -100,10 +145,14 @@ h2{font-size:17px;margin:0 0 8px}
           <option value="2">Up to 2 center shifts</option>
           <option value="" selected>Any number of center shifts</option>
         </select>
+        <select id="runLength" aria-label="Words per run">
+          <option value="50">50-word run</option>
+          <option value="100">100-word run</option>
+        </select>
         <button id="hints" aria-pressed="true">Key hints</button>
         <button id="sound" aria-pressed="true">Sound</button>
-        <button id="skip">Skip word</button>
-        <button id="reset">Reset stats</button>
+        <button id="skip">Restart run</button>
+        <button id="reset">Reset stats and history</button>
       </div>
     </div>
     <div>
@@ -112,7 +161,7 @@ h2{font-size:17px;margin:0 0 8px}
     </div>
   </section>
 
-  <p class="note">Tap Space before a key, or hold it, for the center-shift layer. ゛ after a kana voices it or makes it small; Space then W adds ゜. Each set is the 3,000 most frequent words of its kind in BCCWJ, NINJAL's corpus of written Japanese (Yahoo! 知恵袋 and blogs, newspapers, or everything with jōyō kanji only); English glosses from open-anki-jlpt-decks. Limit center shifts to start with words that stay on the unshifted layer. Missed kana come up more often.</p>
+  <p class="note">Tap Space before a key, or hold it, for the center-shift layer. ゛ after a kana voices it or makes it small; Space then W adds ゜. Each set is the 3,000 most frequent words of its kind in BCCWJ, NINJAL's corpus of written Japanese (Yahoo! 知恵袋 and blogs, newspapers, or everything with jōyō kanji only); English glosses from open-anki-jlpt-decks. Words run together with no separator, as in written Japanese. Limit center shifts to start with words that stay on the unshifted layer. Missed kana come up more often.</p>
 </main>
 
 <script>
@@ -166,17 +215,21 @@ const toPracticeWords = rows => rows.map(([reading, expression, meaning, interne
 }).filter(Boolean);
 let wordRows = [], practiceWords = [];
 
-let kanaStats = {}, session = {strokes: 0, misses: 0, kana: 0, ms: 0, words: 0};
+let kanaStats = {};
 try { kanaStats = JSON.parse(localStorage.getItem('stickney-kana-stats')) || {}; } catch {}
 const saveStats = () => { try { localStorage.setItem('stickney-kana-stats', JSON.stringify(kanaStats)); } catch {} };
 const missRate = k => { const s = kanaStats[k] || {seen: 0, miss: 0}; return (s.miss + 0.5) / (s.seen + 2); };
+let runHistory = [];
+try { runHistory = JSON.parse(localStorage.getItem('stickney-runs')) || []; } catch {}
+const saveHistory = () => { try { localStorage.setItem('stickney-runs', JSON.stringify(runHistory.slice(-200))); } catch {} };
 
 const $ = id => document.getElementById(id);
 const keyboard = $('kb'), wordEl = $('word');
-let hintsOn = true, level = 'internet', maxCenterShifts = Infinity, spaceHeld = false;
+const WORDS_PER_ROW = 6, SPEED_WINDOW_WORDS = 5;
+let hintsOn = true, level = 'internet', maxCenterShifts = Infinity, runLength = 50, spaceHeld = false;
 // A Space tap shifts the next key, as in the add-on; a second tap types a full-width space instead.
 let centerShiftPending = false;
-let current, kanaIndex, strokeIndex, missedThisKana, wordStart, revealed;
+let current, kanaIndex, strokeIndex, missedThisKana, revealed;
 
 function applyLayout(name) {
   ({unshifted: UNSHIFTED, shifted: SHIFTED} = LAYOUTS[name]);
@@ -204,12 +257,20 @@ function pickWord() {
   return pool[weights.findIndex(wt => (r -= wt) <= 0)] || pool[0];
 }
 
-function nextWord() {
-  current = pickWord();
-  kanaIndex = 0; strokeIndex = 0; missedThisKana = false; wordStart = 0; revealed = false; centerShiftPending = false;
-  wordEl.classList.remove('finished');
-  $('gloss').innerHTML = '';
-  $('gloss').append(Object.assign(document.createElement('b'), {textContent: current.expression}), current.meaning);
+// A run is typed back to back with no separator between words, as in written Japanese.
+function startRun() {
+  const words = Array.from({length: runLength}, pickWord);
+  current = {
+    words,
+    kana: words.flatMap(w => w.kana),
+    strokes: words.flatMap(w => w.strokes),
+    wordOfKana: words.flatMap((w, i) => w.kana.map(() => i)),
+    startedAt: 0, keystrokes: 0, misses: 0, wordMisses: 0,
+    finishedWords: [],
+  };
+  document.body.classList.remove('typing');
+  kanaIndex = 0; strokeIndex = 0; missedThisKana = false; revealed = false; centerShiftPending = false;
+  $('results').hidden = true; $('card').hidden = false;
   render();
 }
 
@@ -219,9 +280,22 @@ function mustReleaseSpace() {
   return strokes[strokeIndex] !== ' ' && !(strokeIndex > 0 && strokes[strokeIndex - 1] === ' ');
 }
 
+function renderText() {
+  const {wordOfKana, words} = current;
+  const currentWord = wordOfKana[Math.min(kanaIndex, wordOfKana.length - 1)];
+  const firstRow = Math.floor(currentWord / WORDS_PER_ROW);
+  const kanaHtml = i => `<i class="${i < kanaIndex ? 'done' : i === kanaIndex ? 'now' : ''}">${current.kana[i]}</i>`;
+  const wordHtml = w => `<span>${current.kana.map((_, i) => i).filter(i => wordOfKana[i] === w).map(kanaHtml).join('')}</span>`;
+  wordEl.innerHTML = [firstRow, firstRow + 1].map(row => {
+    const rowWords = words.map((_, w) => w).filter(w => Math.floor(w / WORDS_PER_ROW) === row);
+    return `<div>${rowWords.map(wordHtml).join('')}</div>`;
+  }).join('');
+  const word = words[currentWord];
+  $('gloss').replaceChildren(Object.assign(document.createElement('b'), {textContent: word.expression}), word.meaning);
+}
+
 function render() {
-  wordEl.innerHTML = current.kana.map((k, i) =>
-    `<i class="${i < kanaIndex ? 'done' : i === kanaIndex ? 'now' : ''}">${k}</i>`).join('');
+  renderText();
   const strokes = current.strokes[kanaIndex] || [];
   // A held Space stands in for every Space stroke until it is released.
   const coveredBySpace = spaceHeld && strokes[strokeIndex] === ' ';
@@ -240,16 +314,22 @@ function render() {
   renderStats();
 }
 
+const kanaPerMinute = (kana, ms) => ms > 0 ? Math.round(kana / (ms / 60000)) : 0;
+const accuracy = (keystrokes, misses) => keystrokes ? Math.round(100 * (1 - misses / keystrokes)) : 100;
+
 function renderStats() {
-  $('cpm').textContent = session.ms ? Math.round(session.kana / (session.ms / 60000)) : 0;
-  $('acc').textContent = session.strokes ? Math.round(100 * (1 - session.misses / session.strokes)) + '%' : '100%';
-  $('count').textContent = session.words;
+  if (!current) return;
+  const elapsed = (current.endedAt || performance.now()) - current.startedAt;
+  $('cpm').textContent = current.startedAt ? kanaPerMinute(kanaIndex, elapsed) : 0;
+  $('acc').textContent = accuracy(current.keystrokes, current.misses) + '%';
+  $('count').textContent = `${current.finishedWords.length} / ${current.words.length}`;
   const weak = Object.entries(kanaStats).filter(([, s]) => s.miss > 0)
     .sort((a, b) => missRate(b[0]) - missRate(a[0])).slice(0, 10);
   $('weak').innerHTML = weak.length
     ? weak.map(([k, s]) => `<span>${k}<small>${s.miss}/${s.seen}</small></span>`).join('')
     : '<small>No misses yet.</small>';
 }
+setInterval(() => { if (current?.startedAt && !current.endedAt) renderStats(); }, 500);
 
 let audio = null, soundOn = true;
 try { soundOn = localStorage.getItem('stickney-sound') !== 'off'; } catch {}
@@ -277,18 +357,130 @@ function finishKana() {
   const s = kanaStats[kana] ||= {seen: 0, miss: 0};
   s.seen++; if (missedThisKana) s.miss++;
   kanaIndex++; strokeIndex = 0; missedThisKana = false; revealed = false;
-  if (kanaIndex < current.kana.length) return;
-  session.ms += performance.now() - wordStart; session.kana += current.kana.length; session.words++;
-  saveStats();
-  wordEl.classList.add('finished');
-  setTimeout(nextWord, 280);
+  const word = current.wordOfKana[kanaIndex - 1];
+  if (current.wordOfKana[kanaIndex] !== word) {
+    current.finishedWords.push({ms: performance.now() - current.startedAt, kana: current.words[word].kana.length, misses: current.wordMisses});
+    current.wordMisses = 0;
+  }
+  if (kanaIndex === current.kana.length) finishRun();
+}
+
+function finishRun() {
+  current.endedAt = performance.now();
+  document.body.classList.remove('typing');
+  const ms = current.endedAt - current.startedAt;
+  const result = {
+    date: new Date().toISOString(), words: current.words.length, kana: current.kana.length, ms,
+    cpm: kanaPerMinute(current.kana.length, ms), accuracy: accuracy(current.keystrokes, current.misses),
+    layout: layoutName, level,
+  };
+  runHistory.push(result);
+  saveStats(); saveHistory(); renderStats();
+  $('resultCpm').textContent = result.cpm;
+  $('resultAcc').textContent = result.accuracy + '%';
+  $('resultTime').textContent = `${Math.floor(ms / 60000)}:${String(Math.round(ms / 1000) % 60).padStart(2, '0')}`;
+  $('card').hidden = true; $('results').hidden = false;
+  keyboard.querySelectorAll('.next, .then').forEach(el => el.classList.remove('next', 'then'));
+  drawLineChart($('runChart'), runSpeedPoints(current.finishedWords, current.words), 'Speed during this run', x => `${Math.round(x)} s`);
+  drawLineChart($('historyChart'), runHistory.slice(-50).map((r, i, shown) => ({
+    x: runHistory.length - shown.length + i + 1, y: r.cpm, marked: false,
+    tip: [`Run ${runHistory.length - shown.length + i + 1} · ${new Date(r.date).toLocaleDateString()}`, `${r.cpm} kana per minute`, `${r.accuracy}% accuracy · ${r.words} words`],
+  })), 'Past runs', x => `run ${Math.round(x)}`);
+  $('nextRun').focus();
+}
+
+// Speed at each word over the last SPEED_WINDOW_WORDS words, so one slow word does not spike the line.
+// The clock starts on the first keystroke, so a window that starts with the run leaves out the first kana.
+function runSpeedPoints(finishedWords, words) {
+  let kanaSoFar = 0;
+  const cumulative = finishedWords.map(w => ({ms: w.ms, kana: kanaSoFar += w.kana}));
+  return finishedWords.map((w, i) => {
+    const from = i >= SPEED_WINDOW_WORDS ? cumulative[i - SPEED_WINDOW_WORDS] : {ms: 0, kana: 0};
+    const cpm = kanaPerMinute(cumulative[i].kana - from.kana - (from.ms ? 0 : 1), w.ms - from.ms);
+    return {
+      x: w.ms / 1000, y: cpm, marked: w.misses > 0,
+      tip: [`${(w.ms / 1000).toFixed(1)} s · word ${i + 1}: ${words[i].expression}`, `${cpm} kana per minute`, w.misses ? `${w.misses} miss${w.misses > 1 ? 'es' : ''}` : 'no misses'],
+    };
+  });
+}
+
+const CHART_WIDTH = 480, CHART_HEIGHT = 200, CHART_PAD = {left: 40, right: 10, top: 10, bottom: 26};
+// Gridline spacing of 1, 2 or 5 times a power of ten, giving about four gridlines.
+const tickStep = maxValue => {
+  const rough = Math.max(maxValue, 4) / 4, power = 10 ** Math.floor(Math.log10(rough));
+  return [1, 2, 5, 10].map(m => m * power).find(step => step >= rough);
+};
+
+function drawLineChart(host, points, title, formatX) {
+  if (points.length < 2) {
+    host.innerHTML = '<div class="empty">Finish another run to see a line here.</div>';
+    return;
+  }
+  const xMin = points[0].x, xMax = points[points.length - 1].x;
+  const yStep = tickStep(Math.max(...points.map(p => p.y)));
+  const yMax = Math.ceil(Math.max(...points.map(p => p.y)) / yStep) * yStep;
+  const plotWidth = CHART_WIDTH - CHART_PAD.left - CHART_PAD.right, plotHeight = CHART_HEIGHT - CHART_PAD.top - CHART_PAD.bottom;
+  const toX = x => CHART_PAD.left + (x - xMin) / (xMax - xMin || 1) * plotWidth;
+  const toY = y => CHART_PAD.top + plotHeight - y / yMax * plotHeight;
+  const yTicks = Array.from({length: yMax / yStep + 1}, (_, i) => i * yStep);
+  const wholeX = points.every(p => Number.isInteger(p.x));
+  const xTicks = [...new Set([0, 1, 2, 3].map(i => xMin + (xMax - xMin) * i / 3).map(x => wholeX ? Math.round(x) : x))];
+  const line = points.map((p, i) => `${i ? 'L' : 'M'}${toX(p.x).toFixed(1)},${toY(p.y).toFixed(1)}`).join('');
+  const baseline = toY(0);
+  host.innerHTML = `<svg viewBox="0 0 ${CHART_WIDTH} ${CHART_HEIGHT}" role="img" aria-label="${title}: ${points.length} points, from ${points[0].y} to ${points[points.length - 1].y} kana per minute, highest ${Math.max(...points.map(p => p.y))}">
+    ${yTicks.map(y => `<line class="grid" x1="${CHART_PAD.left}" x2="${CHART_WIDTH - CHART_PAD.right}" y1="${toY(y)}" y2="${toY(y)}"/><text class="axis" x="${CHART_PAD.left - 6}" y="${toY(y) + 4}" text-anchor="end">${Math.round(y)}</text>`).join('')}
+    ${xTicks.map(x => `<text class="axis" x="${toX(x)}" y="${CHART_HEIGHT - 6}" text-anchor="middle">${formatX(x)}</text>`).join('')}
+    <path class="wash" d="${line}L${toX(xMax).toFixed(1)},${baseline}L${toX(xMin).toFixed(1)},${baseline}Z"/>
+    <path class="series" d="${line}"/>
+    ${points.filter(p => p.marked).map(p => `<circle class="miss" cx="${toX(p.x)}" cy="${toY(p.y)}" r="4"/>`).join('')}
+    <line class="crosshair" y1="${CHART_PAD.top}" y2="${baseline}" visibility="hidden"/>
+    <circle class="focus" r="5" visibility="hidden"/>
+  </svg><div class="tip" hidden></div>`;
+  host.tabIndex = 0;
+  const svg = host.querySelector('svg'), tip = host.querySelector('.tip');
+  const crosshair = svg.querySelector('.crosshair'), focusDot = svg.querySelector('.focus');
+  let shownIndex = -1;
+  const show = index => {
+    shownIndex = Math.max(0, Math.min(points.length - 1, index));
+    const p = points[shownIndex], x = toX(p.x), y = toY(p.y);
+    for (const [el, attrs] of [[crosshair, {x1: x, x2: x}], [focusDot, {cx: x, cy: y}]]) {
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      el.setAttribute('visibility', 'visible');
+    }
+    tip.replaceChildren(...p.tip.map((text, i) => Object.assign(document.createElement(i ? 'div' : 'b'), {textContent: text})));
+    tip.hidden = false;
+    const scale = svg.getBoundingClientRect().width / CHART_WIDTH;
+    const left = x * scale, width = tip.offsetWidth;
+    tip.style.left = `${Math.max(0, Math.min(left + 12, host.clientWidth - width))}px`;
+    if (left + 12 + width > host.clientWidth) tip.style.left = `${Math.max(0, left - width - 12)}px`;
+  };
+  const hide = () => { tip.hidden = true; crosshair.setAttribute('visibility', 'hidden'); focusDot.setAttribute('visibility', 'hidden'); shownIndex = -1; };
+  svg.addEventListener('pointermove', e => {
+    const rect = svg.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width * CHART_WIDTH;
+    let nearest = 0;
+    points.forEach((p, i) => { if (Math.abs(toX(p.x) - x) < Math.abs(toX(points[nearest].x) - x)) nearest = i; });
+    show(nearest);
+  });
+  svg.addEventListener('pointerleave', hide);
+  host.onfocus = () => show(shownIndex < 0 ? points.length - 1 : shownIndex);
+  host.onblur = hide;
+  host.onkeydown = e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault(); e.stopPropagation();
+    show(shownIndex + (e.key === 'ArrowRight' ? 1 : -1));
+  };
 }
 
 document.addEventListener('keydown', e => {
   if (e.isComposing || e.key === 'Process') { $('warn').hidden = false; return; }
-  if (e.ctrlKey || e.altKey || e.metaKey || e.target.closest('select,button') && e.code !== 'Space') return;
+  if (current?.endedAt) {
+    if (e.key === 'Enter' && !e.target.closest('select,button')) { e.preventDefault(); startRun(); }
+    return;
+  }
+  if (e.ctrlKey || e.altKey || e.metaKey || e.target.closest('select,button,.plot') && e.code !== 'Space') return;
   const key = CODE_TO_KEY[e.code] ?? (/^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : null);
-  if (key === null || !current || kanaIndex >= current.kana.length) return;
+  if (key === null || !current) return;
   e.preventDefault();
   $('warn').hidden = true;
   const strokes = current.strokes[kanaIndex];
@@ -299,14 +491,18 @@ document.addEventListener('keydown', e => {
   } else if (spaceHeld && strokes[strokeIndex] === ' ') {
     strokeIndex++;
   }
-  if (!wordStart) wordStart = performance.now();
-  session.strokes++;
+  current.startedAt ||= performance.now();
+  document.body.classList.add('typing');
+  current.keystrokes++;
   const expected = strokes[strokeIndex];
   const centerShifted = spaceHeld || centerShiftPending;
-  const shiftMatches = key === ' ' || centerShifted === (strokeIndex > 0 && strokes[strokeIndex - 1] === ' ');
+  const needsShift = strokeIndex > 0 && strokes[strokeIndex - 1] === ' ';
+  const shiftMatches = key === ' ' || centerShifted === needsShift;
   if (key !== ' ') centerShiftPending = false;
   if (key !== expected || !shiftMatches) {
-    session.misses++; missedThisKana = true; revealed = true;
+    current.misses++; current.wordMisses++; missedThisKana = true; revealed = true;
+    // A stray tap costs one miss; a hold still refuses keys until release.
+    if (key === ' ' && !needsShift) centerShiftPending = false;
     playMissSound();
     flashKey(keyEl(key) || $('space'));
     if (!shiftMatches) flashKey($('space'));
@@ -315,37 +511,46 @@ document.addEventListener('keydown', e => {
   }
   playKeySound();
   strokeIndex++;
-  if (strokeIndex === current.strokes[kanaIndex].length) finishKana();
-  if (kanaIndex < current.kana.length) render(); else renderStats();
+  if (strokeIndex === strokes.length) finishKana();
+  if (!current.endedAt) render();
 });
 
 document.addEventListener('keyup', e => {
   if (e.code !== 'Space' || !spaceHeld) return;
   spaceHeld = false;
-  if (current && kanaIndex < current.kana.length) render();
+  if (current && !current.endedAt) render();
 });
+// Chromium sends a mousemove with no movement when the layout shifts under the pointer.
+document.addEventListener('mousemove', e => { if (e.movementX || e.movementY) document.body.classList.remove('typing'); });
 window.addEventListener('blur', () => { spaceHeld = false; centerShiftPending = false; });
 
-$('hints').addEventListener('click', e => { hintsOn = !hintsOn; e.currentTarget.setAttribute('aria-pressed', hintsOn); e.currentTarget.blur(); render(); });
+const restartOnChange = (id, update) => $(id).addEventListener('change', e => { update(e.target.value); e.target.blur(); startRun(); });
+$('hints').addEventListener('click', e => { hintsOn = !hintsOn; e.currentTarget.setAttribute('aria-pressed', hintsOn); e.currentTarget.blur(); if (!current.endedAt) render(); });
 $('sound').setAttribute('aria-pressed', soundOn);
 $('sound').addEventListener('click', e => {
   soundOn = !soundOn;
   try { localStorage.setItem('stickney-sound', soundOn ? 'on' : 'off'); } catch {}
   e.currentTarget.setAttribute('aria-pressed', soundOn); e.currentTarget.blur();
 });
-$('skip').addEventListener('click', e => { e.currentTarget.blur(); nextWord(); });
-$('reset').addEventListener('click', e => { kanaStats = {}; session = {strokes: 0, misses: 0, kana: 0, ms: 0, words: 0}; saveStats(); e.currentTarget.blur(); renderStats(); });
-$('level').addEventListener('change', e => { level = e.target.value; e.target.blur(); nextWord(); });
-$('shifts').addEventListener('change', e => { maxCenterShifts = e.target.value === '' ? Infinity : Number(e.target.value); e.target.blur(); nextWord(); });
-$('layout').addEventListener('change', e => {
-  layoutName = e.target.value;
+$('skip').addEventListener('click', e => { e.currentTarget.blur(); startRun(); });
+$('nextRun').addEventListener('click', () => startRun());
+$('reset').addEventListener('click', e => {
+  e.currentTarget.blur();
+  if (!confirm('Clear missed-kana stats and the run history?')) return;
+  kanaStats = {}; runHistory = []; saveStats(); saveHistory(); startRun();
+});
+restartOnChange('level', value => { level = value; });
+restartOnChange('shifts', value => { maxCenterShifts = value === '' ? Infinity : Number(value); });
+restartOnChange('runLength', value => { runLength = Number(value); });
+restartOnChange('layout', value => {
+  layoutName = value;
   try { localStorage.setItem('stickney-layout', layoutName); } catch {}
-  e.target.blur(); applyLayout(layoutName); nextWord();
+  applyLayout(layoutName);
 });
 fetch('words.json').then(response => response.json()).then(rows => {
   wordRows = rows;
   practiceWords = toPracticeWords(wordRows);
-  nextWord();
+  startRun();
 }).catch(() => { wordEl.textContent = 'Could not load words.json.'; });
 }
 </script>

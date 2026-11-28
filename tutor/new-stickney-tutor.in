@@ -1,0 +1,7 @@
+#!/bin/sh
+# A dedicated Chromium profile, so the file-access flag applies even with Chromium already open.
+exec chromium \
+  --user-data-dir="${XDG_DATA_HOME:-$HOME/.local/share}/new-stickney-tutor" \
+  --allow-file-access-from-files \
+  --no-first-run \
+  --app="file://@TUTOR_DIR@/new-stickney-tutor.html" "$@"
